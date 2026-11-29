@@ -1,0 +1,23 @@
+#skills .skill-network {--net-ink:#152337;--net-surface:#fff;--net-line:#a1b1c5;--net-accent:#174cb9;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:clamp(20px,3vw,48px);align-items:center}
+html.night #skills .skill-network {--net-ink:#edf2fa;--net-surface:#223044;--net-line:#687d97;--net-accent:#a5c7ff}
+.skill-map {position:relative;height:clamp(330px,32vw,485px)}
+.skill-map > svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.skill-map path[vector-effect] {stroke:var(--net-line);stroke-width:1.25;stroke-dasharray:1;fill:none}
+.skill-map path.selected {stroke:var(--net-accent);stroke-width:2}
+.skill-map circle {fill:var(--net-accent)}
+.skill-map .skill-node {position:absolute;translate:-50% -50%;display:grid;justify-items:center;align-content:center;gap:6px;width:clamp(88px,12vw,140px);min-height:80px;padding:10px 8px;color:var(--net-ink);background:var(--net-surface);border:1px solid var(--net-line);border-radius:18px;cursor:pointer;line-height:1.18;text-align:center;font-size:clamp(13px,1.2vw,17px)}
+.skill-node > :is(img,svg),.skill-detail h4 > :is(img,svg) {width:25px;height:25px;object-fit:contain}
+.skill-map .skill-node:first-of-type {background:#101b2d;color:white;border-radius:50%;width:clamp(99px,11vw,150px);aspect-ratio:1;z-index:1}
+.skill-node[aria-pressed=true] {box-shadow:0 4px 14px #162e5015;outline:2px solid var(--net-accent);outline-offset:3px}
+.skill-node:hover {margin-top:-2px}
+.skill-inspector {border-top:2px solid var(--net-accent);padding:20px 0;color:var(--net-ink)}
+.skill-inspector h3,.skill-inspector h4 {margin:0 0 12px;line-height:1.15}
+.skill-inspector h3 {font-size:clamp(23px,2vw,32px)}
+.skill-choices,.skill-cases {display:flex;gap:6px;flex-wrap:wrap}
+.skill-choices button {min-height:44px;border:1px solid var(--net-line);border-radius:22px;padding:6px 13px;background:var(--net-surface);color:var(--net-ink);cursor:pointer}
+.skill-choices button[aria-pressed=true] {background:#13233a;color:white}
+.skill-detail {border-top:1px solid var(--net-line);margin-top:16px;padding-top:16px}
+.skill-detail h4 {display:flex;align-items:center;gap:10px;font-size:20px}
+.skill-detail p {margin:0;line-height:1.55}
+.skill-cases a {display:inline-flex;align-items:center;min-height:44px;color:var(--net-accent);text-underline-offset:3px}
+@media(max-width:850px){#skills .skill-network {grid-template-columns:1fr}.skill-map{height:320px}.skill-map .skill-node {width:28%;max-width:140px}.skill-map .skill-node:first-of-type {width:30%;max-width:124px}.skill-inspector{padding-block:16px}}

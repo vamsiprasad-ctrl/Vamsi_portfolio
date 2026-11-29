@@ -1,0 +1,15 @@
+# Purum Vamsi Prasad
+
+> Salesforce developer portfolio.
+
+## Pages
+- [Salesforce Vehicle Booking System](http://127.0.0.1:4818/projects/salesforce-vehicle-booking-system/): Tracks a customer enquiry through test drive scheduling, booking approval and payment in Salesforce.
+- [AI Virtual Interaction System](http://127.0.0.1:4818/projects/ai-virtual-interaction-system/): A gesture and voice-controlled virtual mouse for hands-free interaction.
+- [SHE SHIELD – Women Safety System](http://127.0.0.1:4818/projects/she-shield-women-safety-system/): AI-powered threat detection with alerts and location tracking.
+- [Attention Monitoring System](http://127.0.0.1:4818/projects/attention-monitoring-system/): Monitors attention using facial landmarks and deep learning.
+- [Salesforce Developer Portfolio](http://127.0.0.1:4818/): Explore Purum Vamsi PrasadÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Salesforce projects, professional experience, certifications, and technical skills.
+- [About Vamsi](http://127.0.0.1:4818/about/): Meet Vamsi and explore his Salesforce background and education.
+- [Technical Skills](http://127.0.0.1:4818/skills/): Explore Salesforce, Python, analytics, and automation skills.
+- [Professional Experience](http://127.0.0.1:4818/experience/): Explore VamsiÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s experience at Cognizant and Zidio Development.
+- [Developer Projects](http://127.0.0.1:4818/projects/): Browse Salesforce, computer vision, and applied AI projects.
+- [Contact Vamsi](http://127.0.0.1:4818/contact/): Contact Vamsi about project collaborations and career opportunities.

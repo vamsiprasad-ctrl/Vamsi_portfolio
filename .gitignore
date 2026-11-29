@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.zip
+portfolio-qa/*.png
+portfolio-qa/*.gif
+node_modules/
+.env
+.env.*
