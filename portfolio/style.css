@@ -708,7 +708,6 @@ html.night #credentials :is(.hand-front small,.deck-hint){color:#c9d5e7}
  html.mobile-story {scroll-padding-top:calc(56px + env(safe-area-inset-top));--screen:calc(100svh - 56px - env(safe-area-inset-top));--screen:calc(100dvh - 56px - env(safe-area-inset-top))}
  .mobile-story header {height:calc(56px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
  .mobile-story header nav {top:100%}
- .screen-count {margin-left:auto;margin-right:12px;font:600 12px/1 monospace;letter-spacing:.08em}
  .mobile-story :is(#home,#about,#skills,#experience,#projects,#milestones,#certifications,#contact){scroll-margin:0;scroll-snap-align:start}
  .mobile-story :is(#about,#experience,#projects,#milestones,#certifications,#contact)>div>label::before,
  .mobile-story #credentials label::before,.mobile-story #skills .expertise-label::before {content:none;display:none}
@@ -770,4 +769,11 @@ html.night #credentials :is(.hand-front small,.deck-hint){color:#c9d5e7}
   .mobile-story .story-fold::details-content {block-size:0;overflow:clip;transition:block-size .28s ease,content-visibility .28s allow-discrete}
   .mobile-story .story-fold[open]::details-content {block-size:auto}
  }
+}
+
+@media(max-width:760px){
+ .hero-socials {grid-column:1/-1;display:flex;justify-content:center;gap:8px;margin-top:8px}
+ .hero-socials a {width:44px;height:44px;display:grid;place-items:center;color:inherit;border:1px solid #8895a666;border-radius:50%}
+ .hero-socials :is(img,svg) {height:21px;width:21px;object-fit:contain}
+ html.night .hero-socials img[src$="github.svg"] {filter:invert(1)}
 }

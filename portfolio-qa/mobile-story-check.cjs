@@ -4,7 +4,7 @@ const p=await b.newPage({viewport:{width,height},reducedMotion:width===320||widt
 p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
 await p.goto('http://127.0.0.1:4818');await p.waitForSelector('.arc-stage');
 if(width<=760){
-await p.waitForSelector('.screen-count');await p.waitForTimeout(width===390?1750:200);
+await p.waitForSelector('.hero-socials');assert.equal(await p.locator('.screen-count').count(),0);assert.equal(await p.locator('.hero-socials a:visible').count(),3);await p.waitForTimeout(width===390?1750:200);
 assert.equal(await p.locator('.hero-photo').count(),1);
 for(const id of ['about','skills','experience','projects','milestones','certifications','contact']){
  const text=p.locator('#'+id+' label,#'+id+' .expertise-label').first();assert.equal(await text.evaluate(e=>getComputedStyle(e,'::before').content),'none',id);

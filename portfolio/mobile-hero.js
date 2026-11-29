@@ -7,12 +7,23 @@
   media.add('(max-width:760px)',()=>{
     const root=document.documentElement, undo=[],controller=new AbortController(),signal=controller.signal;
     root.classList.add('mobile-story');
-    const progress=make('span','01 / 08','screen-count');
-    header.querySelector('.menu').before(progress);
+    const socials=make('div','','hero-socials');
+    socials.setAttribute('role','group');socials.setAttribute('aria-label','Social profiles');
+    const profiles=[
+      ['LinkedIn',document.querySelector('footer p a').href,null],
+      ['GitHub','https://github.com/vamsiprasad-ctrl','/assets/github.svg'],
+      ['Trailhead','https://lnkd.in/dnDNHFgw','/assets/credentials/ranger.png']
+    ];
+    for(const [name,url,src] of profiles){
+      const link=make('a','');link.href=url;link.target='_blank';link.rel='noopener';link.setAttribute('aria-label',name+' profile');link.title=name;
+      const icon=src?document.createElement('img'):document.querySelector('footer p a svg').cloneNode(true);
+      if(src){icon.src=src;icon.alt=''}
+      link.append(icon);socials.append(link);
+    }
+    screens[0].append(socials);
     const explore=make('a','Scroll to explore ↓','hero-explore');explore.href='#about';screens[0].append(explore);
     const observe=new IntersectionObserver(()=>{
       const current=screens.reduce((best,s,i)=>s.getBoundingClientRect().top<innerHeight*.42?i:best,0);
-      progress.textContent=String(current+1).padStart(2,'0')+' / 08';
       nav.querySelectorAll('[data-screen]').forEach(a=>{if(a.dataset.screen===ids[current])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
     },{rootMargin:'-36% 0px -55% 0px'});
     screens.forEach(s=>observe.observe(s));
@@ -56,7 +67,7 @@
     function keyboard(){root.classList.toggle('keyboard-active',!!visualViewport && visualViewport.height<innerHeight*.8)}
     window.visualViewport?.addEventListener('resize',keyboard,{signal});
     requestAnimationFrame(()=>ScrollTrigger.refresh());
-    return ()=>{controller.abort();observe.disconnect();progress.remove();explore.remove();undo.reverse().forEach(f=>f());root.classList.remove('mobile-story','keyboard-active')};
+    return ()=>{controller.abort();observe.disconnect();socials.remove();explore.remove();undo.reverse().forEach(f=>f());root.classList.remove('mobile-story','keyboard-active')};
   });
   media.add('(max-width:760px) and (prefers-reduced-motion:no-preference)',()=>{
     const home=screens[0], timeline=gsap.timeline({defaults:{duration:.34,ease:'power2.out'}});
