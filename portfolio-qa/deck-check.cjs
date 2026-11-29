@@ -6,7 +6,7 @@ for(const mobile of [false,true]){
  const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  const c=await ctx.newCDPSession(p);
  await p.goto('http://127.0.0.1:4818/');const deck=p.locator('.physical-deck').nth(1),stage=deck.locator('.deck-stage');
- await stage.waitFor();await p.waitForTimeout(350);
+ await p.getByRole('button',{name:'Skip intro'}).click();await stage.waitFor();await p.waitForTimeout(350);
  async function scroll(frac){await stage.evaluate((e,f)=>scrollTo({top:scrollY+e.getBoundingClientRect().top-innerHeight*f,behavior:'instant'}),frac);await p.waitForTimeout(900)}
  const cards=deck.locator('.hand-card'),transform=()=>cards.last().evaluate(e=>getComputedStyle(e).transform);
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'credential-demo-'));let frames=0;

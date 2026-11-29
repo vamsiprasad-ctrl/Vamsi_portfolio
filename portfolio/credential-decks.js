@@ -56,6 +56,7 @@ function mountDeck(list) {
   });
   const n=order.length;
   let progress=0, drag=null, busy=false, width=stage.clientWidth;
+  let scattered=false;
   const spring='back.out(1.05)';
   function pose(i){
     const slot=i===0?0:Math.ceil(i/2)*(i%2?-1:1);
@@ -65,8 +66,8 @@ function mountDeck(list) {
     const safe=Math.max(0,(width-cardWidth)/2-order[0].node.offsetHeight*Math.sin(angle*Math.PI/180)-6);
     const spread=Math.min(safe,128);
     const phase=Math.max(0,Math.min(1,(progress-i*.035)/(1-i*.035)));
-    return {x:t*spread*phase+i*1.5*(1-progress),
-      y:(16*Math.abs(t)-6*(1-Math.abs(t)))*progress+i*2*(1-progress),
+    return {x:t*spread*phase*(scattered?1:.82)+i*1.5*(1-progress),
+      y:(scattered?28*Math.abs(t):0)+(16*Math.abs(t)-6*(1-Math.abs(t)))*progress+i*2*(1-progress),
       rotation:t*angle*phase+(i%2?1:-1)*i*(1-progress),
       scale:1-i*.015, z:-i*3};
   }
@@ -112,6 +113,13 @@ function mountDeck(list) {
       scale:()=>pose(order.indexOf(card)).scale,duration:reduced.matches?0:.40,ease:spring});
   }
   const [prev,next,turn]=controls.querySelectorAll('button');
+  if(title==='Milestones'){
+    const toggle=document.createElement('button'),reset=document.createElement('button');
+    toggle.type=reset.type='button';toggle.textContent='Scatter';reset.textContent='Reset';
+    toggle.onclick=()=>{if(busy||drag)return;scattered=!scattered;toggle.textContent=scattered?'Gather':'Scatter';render(true)};
+    reset.onclick=()=>{if(busy||drag)return;scattered=false;toggle.textContent='Scatter';order.forEach(c=>flip(c,false));order.sort((a,b)=>a.index-b.index);render(true)};
+    controls.append(toggle,reset);
+  }
   prev.onclick=()=>shuffle(order[n-1],-1,true);
   next.onclick=()=>shuffle(order[0],1);
   turn.onclick=()=>{if(!busy && progress>=.985)flip(order[0])};
@@ -128,6 +136,11 @@ function mountDeck(list) {
       node.setPointerCapture(e.pointerId);
     };
     node.onpointermove=e=>{
+      if(title==='Certifications'&&!reduced.matches){
+        const r=node.getBoundingClientRect();
+        node.style.setProperty('--shine-x',100*(e.clientX-r.left)/r.width+'%');
+        node.style.setProperty('--shine-y',100*(e.clientY-r.top)/r.height+'%');
+      }
       if(!drag && !busy && card===order[0] && e.pointerType==='mouse' && !reduced.matches && progress>=.985){
         const r=node.getBoundingClientRect();
         node.style.setProperty('--tilt',((e.clientX-r.left)/r.width*5-2.5)+'deg');

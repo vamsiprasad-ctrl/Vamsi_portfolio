@@ -1,0 +1,37 @@
+.opening[open] {position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:#f7f8fb;color:#111c2c;display:grid;place-items:center;overflow:hidden}
+html.night .opening {background:#0b1220;color:#edf2fa}
+.opening>* {grid-area:1/1}
+.opening .scene-button {position:absolute;right:5vw;bottom:6vh}
+.gravity-word {display:flex;gap:.06em;font:bold clamp(50px,11vw,140px)/1 Arial;letter-spacing:-.08em}
+.opening-signal {width:10px;height:10px;background:#315ede;border-radius:50%;box-shadow:0 0 15px #396eff60}
+.opening-mark {display:grid;place-items:center;background:#10151d;color:white;border-radius:12px;width:90px;height:62px;font:bold 39px/1 Arial;transform-origin:50% -30px}
+.opening-mark:before {content:'';position:absolute;height:30px;width:2px;background:#718093;bottom:100%}
+.opening-mark span {color:#3876fa}
+.scene-button {min-height:44px;border:1px solid #8293a5;border-radius:8px;background:transparent;color:inherit;padding:5px 12px}
+.particle-face {position:absolute;pointer-events:none;z-index:2;mask-image:linear-gradient(#000 90%,transparent)}
+#skills .skill-map {transform-style:preserve-3d;touch-action:pan-y}
+#skills .skill-node {transform-style:preserve-3d}
+#skills .skill-node strong {transform:translateZ(6px) rotateY(var(--orbit-y,0deg))}
+.skill-map+.scene-button {position:absolute;right:0;bottom:0}
+#skills .skill-network {position:relative;padding-bottom:50px}
+.lanyard {position:relative;height:235px;display:grid;justify-items:center;margin:12px auto;width:min(100%,290px)}
+.strap {position:relative;transform-origin:50% 0;width:12px;height:63px;background:repeating-linear-gradient(35deg,#253958 0 4px,#415578 4px 5px)}
+.strap:before {content:'';position:absolute;top:-4px;left:2px;width:8px;height:8px;border-radius:50%;background:#788796}
+.hanging-pass {position:absolute;top:100%;left:50%;translate:-50% 0;transform-origin:50% 0;display:grid;justify-items:center;gap:3px;padding:12px;width:162px;background:#172942;color:#fff;border:1px solid #596f8a;border-radius:10px;box-shadow:1px 5px 0 #8997a530;touch-action:pan-y;cursor:grab;text-align:center}
+.hanging-pass img {width:32px;height:32px;object-fit:contain;background:white;border-radius:5px}
+.hanging-pass :is(strong,small){color:white}
+.lanyard .scene-button {align-self:end}
+.contact-laptop {width:160px;margin:24px auto 10px;perspective:450px;border-bottom:5px solid #788497}
+.laptop-lid {border:5px solid #283747;border-radius:7px;background:#0f1a2b;transform-origin:center bottom;transform:rotateX(-8deg)}
+.laptop-lid canvas {display:block;width:100%;height:auto}
+#about #about-focus {background-image:linear-gradient(#6587b00d 1px,transparent 1px),linear-gradient(90deg,#6587b00d 1px,transparent 1px);background-size:16px 16px}
+#credentials .hand-faces [aria-hidden=true]{visibility:hidden;transition:visibility 0s .25s}
+#certifications .hand-front:after {content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at var(--shine-x,0%) var(--shine-y,0%),#93d9ff38,transparent 48%);opacity:0}
+#certifications .hand-card:is(:hover,:active) .hand-front:after {opacity:1}
+main label::before,#skills .expertise-label::before {display:none!important}
+@media(max-width:760px){.lanyard{height:155px}.strap{height:24px}.hanging-pass{width:166px;padding:7px}.hanging-pass img{width:22px;height:22px}.contact-laptop{width:100px;margin:10px auto}}
+#about{position:relative}.blueprint-trace{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);pointer-events:none;fill:none;stroke:var(--accent,#5578be);opacity:.35}.blueprint-trace path{stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:1}
+.study-portal{width:min(740px,94vw);max-height:88dvh;overflow:auto;padding:clamp(18px,4vw,48px);background:var(--card,#fff);color:inherit;border:1px solid #77889955;border-radius:16px}.study-portal::backdrop{background:#101824ab}.study-portal .detail-page{margin:1rem 0;padding:0}.study-portal .detail-page>img{width:100%;height:auto;max-height:42vh;object-fit:contain}.study-portal>button{position:sticky;top:0;z-index:1}
+.lanyard{height:auto;display:flex;align-items:center;flex-direction:column}.strap{height:auto;padding-top:63px;background-size:12px 63px;background-repeat:no-repeat}.hanging-pass{position:relative;left:50%;top:auto}.lanyard .scene-button{align-self:center;margin-top:14px;position:relative}@media(max-width:760px){.strap{padding-top:24px;background-size:12px 24px}}
+
+@media(hover:hover) and (prefers-reduced-motion:no-preference){footer p a{display:inline-flex;transition:transform .18s ease}footer p a:hover{transform:translateY(-2px)}}

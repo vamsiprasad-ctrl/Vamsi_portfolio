@@ -27,7 +27,7 @@ alts = ['Vehicle in front of a Salesforce booking dashboard','Robotic hand reach
 data=json.loads((root/'content.json').read_text(encoding='utf-8'))
 def resource(value,label):
     if value.startswith('[ADD:'):
-        return '<small class="pending">'+escape(value)+'</small>'
+        return ''
     return '<a href="'+escape(value,quote=True)+'">'+escape(label)+'</a>'
 pages = {}
 for element in src.xpath('//*[@src]'):
@@ -87,7 +87,14 @@ for i, card in enumerate(src.xpath('//*[@id="work"]/article')):
     record=data['projects'][i]
     scan=record['screenshot']
     visual=resource(scan,'Screenshot') if scan.startswith('[ADD:') else '<img src="'+escape(scan,quote=True)+'" alt="'+escape(title)+' application screenshot">'
-    details='<section class="study-notes"><h2>Architecture</h2><p>'+escape(record['architecture'])+'</p><h2>Screenshots</h2>'+visual+'<h2>Tech stack</h2>'+markup(card.xpath('.//*[@class="tags"]')[0])+'<h2>Outcome</h2><p>'+escape(record['outcome'])+'</p></section>'
+    notes=[]
+    if not record['architecture'].startswith('[ADD:'):
+        notes.append('<h2>Architecture</h2><p>'+escape(record['architecture'])+'</p>')
+    if visual:
+        notes.append('<h2>Screenshots</h2>'+visual)
+    if not record['outcome'].startswith('[ADD:'):
+        notes.append('<h2>Outcome</h2><p>'+escape(record['outcome'])+'</p>')
+    details='<section class="study-notes">'+''.join(notes)+'</section>' if notes else ''
     if i:
         problems=['','Traditional mouse input requires physical interaction.','People at risk need to share their location quickly.','Signs of drowsiness can be difficult to monitor continuously.']
         details='<h2>Problem</h2><p>'+problems[i]+'</p><h2>Solution</h2><p>'+escape(desc)+'</p>'+details
@@ -154,13 +161,14 @@ for key in ['github','whatsapp']:
     contact_info.append(html.fragment_fromstring(resource(data[key],key.title())))
 top=first('//header/a[@download]')
 top.attrib.pop('download');top.set('href','/contact/');top.text='Hire me'
-form=first('//form');form.set('data-endpoint',data['form'])
-form.xpath('./small')[0].text='Send a message directly.' if not data['form'].startswith('[ADD:') else 'Direct delivery awaits '+data['form']+'. You can reach me by email.'
-form.xpath('./button')[0].text='Send message'
+form=first('//form');form.set('data-endpoint',data['form'] if data['form'].startswith('https://formspree.io/f/') else '')
+form.xpath('./small')[0].text='Send a message directly.' if not data['form'].startswith('[ADD:') else 'Review your draft in your email app before sending.'
+form.xpath('./button')[0].text='Send message' if data['form'].startswith('https://formspree.io/f/') else 'Open email draft'
 for field in form.xpath('./input|./textarea'):field.set('name',{'contact-your-name':'name','contact-your-email':'email','contact-subject':'subject','contact-your-message':'message'}[field.get('id')])
 job=first('//*[@class="job-meta"]');job.attrib.pop('aria-hidden',None);job.text='2026 - present'
 for row,metric in zip(src.xpath('//*[@id="timeline"]/article'),data['metrics']):
-    row.xpath('.//li')[0].append(html.fragment_fromstring('<small class="proof">'+escape(metric)+'</small>'))
+    if not metric.startswith('[ADD:'):
+        row.xpath('.//li')[0].append(html.fragment_fromstring('<small class="proof">'+escape(metric)+'</small>'))
 for row,url in zip(src.xpath('//ul[@aria-label="Learning"]/li'),data['verification']):
     if url.startswith('[ADD:'): continue
     row.xpath('./div')[0].append(html.fragment_fromstring(resource(url,'Verify')))
@@ -278,6 +286,12 @@ for path,(title,desc,body,img,kind) in pages.items():
         motion_scripts+='<script defer src="/skills-network.js?v='+asset_version('skills-network.js')+'"></script>'
     if path=='/':
         motion_scripts+='<script defer src="/mobile-hero.js?v='+asset_version('mobile-hero.js')+'"></script>'
+    if path=='/':
+        head+='<link rel="stylesheet" href="/cinematic.css?v='+asset_version('cinematic.css')+'">'
+        motion_scripts+='<script defer src="/cinematic.js?v='+asset_version('cinematic.js')+'"></script>'
+    if path in ('/','/experience/'):
+        head+='<link rel="stylesheet" href="/journey.css?v='+asset_version('journey.css')+'">'
+        motion_scripts+='<script type="module" src="/journey.js?v='+asset_version('journey.js')+'"></script>'
     file.write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+head+'<link rel="stylesheet" href="/style.css?v='+asset_version('style.css')+'"></head><body><a class="skip-main" href="#main-content">Skip to content</a>'+header+'<main id="main-content" tabindex="-1">'+crumb+body+'</main><a class="mobile-contact" href="/contact/">Contact</a>'+page_footer+'<script src="/app.js?v='+asset_version('app.js')+'"></script>'+motion_scripts+'<script type="module" src="/portfolio-tools.js?v='+asset_version('portfolio-tools.js')+'"></script></body></html>',encoding='utf-8')
 urls=[p for p in pages if p!='/404.html']
 (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+escape(origin+p)+'</loc></url>' for p in urls)+'</urlset>',encoding='utf-8')
