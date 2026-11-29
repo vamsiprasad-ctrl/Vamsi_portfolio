@@ -31,6 +31,11 @@ export function mountArc(work, cards) {
   });
   gsap.registerPlugin(ScrollTrigger);
   section.classList.add('arc-showcase');
+  if(matchMedia('(max-width:760px) and (prefers-reduced-motion:no-preference)').matches){
+    const entrance={angle:-.55};
+    gsap.to(entrance,{angle:0,duration:.58,ease:'power2.out',scrollTrigger:{trigger:stage,start:'top 92%',once:true},
+      onUpdate:()=>gsap.set(stage,{x:18*Math.sin(entrance.angle),y:30*(1-Math.cos(entrance.angle)),clipPath:'inset(0 0 '+(-entrance.angle*20)+'%)'})});
+  }
   const motion = matchMedia('(prefers-reduced-motion:reduce)');
   const state = {position:0};
   let visible = [], active, trigger, travel, width;
@@ -54,7 +59,8 @@ export function mountArc(work, cards) {
       item.thumb.tabIndex=i===index?0:-1;
     });
     if(active!==visible[index]) {
-      active=visible[index];
+      active?.thumb.classList.remove('active-preview');
+      active=visible[index];active.thumb.classList.add('active-preview');
       items.forEach(item=>{item.panel.inert=item!==active;item.panel.style.visibility=item===active?'visible':'hidden'});
       if(!motion.matches) gsap.fromTo(active.panel,{opacity:.25,y:5,clipPath:'inset(5% 0 0)'},{opacity:1,y:0,clipPath:'inset(0%)',duration:.23,overwrite:true});
       counter.value=String(index+1).padStart(2,'0')+' / '+String(count).padStart(2,'0');

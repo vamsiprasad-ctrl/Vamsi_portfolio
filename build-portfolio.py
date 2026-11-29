@@ -122,6 +122,9 @@ nav.xpath('./a[@href="/skills/"]')[0].set('href','/#skills')
 download=deepcopy(first('//header/a[@download]'))
 download.set('class','mobile-download')
 nav.append(download)
+preview=html.Element('a',href='/assets/profile.pdf',attrib={'class':'mobile-download','target':'_blank','rel':'noopener'})
+preview.text='Preview resume PDF'
+nav.append(preview)
 menu=first('//header/button')
 menu.set('aria-controls','primary-navigation')
 menu.text=None
@@ -180,6 +183,17 @@ for section, key in zip(first('//*[@id="credentials"]').xpath('./div'), ('milest
     section.set('id',key)
     section.set('aria-labelledby',key+'-title')
     section.xpath('./h2')[0].set('id',key+'-title')
+headline=first('//*[@id="home"]//*[@class="hero-title"]/small')
+role_word=html.Element('span',attrib={'class':'hero-word'})
+role_word.text=headline.tail
+headline.tail=None
+headline.addnext(role_word)
+download_action=hero.xpath('.//a[@download]')[0]
+download_action.text=None
+for label,kind in [('Download CV','desktop-resume-label'),('Download Resume','mobile-resume-label')]:
+    part=html.Element('span',attrib={'class':kind})
+    part.text=label
+    download_action.append(part)
 header=markup(first('//header'))
 footer=markup(first('//footer')).replace('Back to top ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬Ëœ','Home')
 main=deepcopy(first('//main'))
@@ -262,6 +276,8 @@ for path,(title,desc,body,img,kind) in pages.items():
     if path in ('/','/skills/'):
         head+='<link rel="stylesheet" href="/skills-network.css?v='+asset_version('skills-network.css')+'">'
         motion_scripts+='<script defer src="/skills-network.js?v='+asset_version('skills-network.js')+'"></script>'
+    if path=='/':
+        motion_scripts+='<script defer src="/mobile-hero.js?v='+asset_version('mobile-hero.js')+'"></script>'
     file.write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+head+'<link rel="stylesheet" href="/style.css?v='+asset_version('style.css')+'"></head><body><a class="skip-main" href="#main-content">Skip to content</a>'+header+'<main id="main-content" tabindex="-1">'+crumb+body+'</main><a class="mobile-contact" href="/contact/">Contact</a>'+page_footer+'<script src="/app.js?v='+asset_version('app.js')+'"></script>'+motion_scripts+'<script type="module" src="/portfolio-tools.js?v='+asset_version('portfolio-tools.js')+'"></script></body></html>',encoding='utf-8')
 urls=[p for p in pages if p!='/404.html']
 (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+escape(origin+p)+'</loc></url>' for p in urls)+'</urlset>',encoding='utf-8')

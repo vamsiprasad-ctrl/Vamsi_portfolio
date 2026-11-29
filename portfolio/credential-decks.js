@@ -1,6 +1,7 @@
 (() => {
 /* Progressive enhancement: the server-rendered credential lists remain the source. */
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+if(!window.gsap || !window.ScrollTrigger)return;
 gsap.registerPlugin(ScrollTrigger);
 
 let openCard=null;
@@ -18,8 +19,12 @@ function mountDeck(list) {
   controls.innerHTML = '<button type="button" aria-label="Previous card">&#8592;</button><output aria-live="polite"></output><button type="button" aria-label="Next card">&#8594;</button><button type="button" class="deck-flip">Flip card</button>';
   const hint = document.createElement('p');
   hint.className = 'deck-hint';
-  hint.textContent = 'Tap to flip. Drag a card aside to shuffle.';
-  deck.append(stage,controls,hint);
+  hint.textContent = 'Swipe to explore · Tap to flip';
+  const indicators=document.createElement('div');
+  indicators.className='deck-indicators';
+  indicators.setAttribute('aria-hidden','true');
+  rows.forEach(()=>indicators.append(document.createElement('i')));
+  deck.append(stage,controls,indicators,hint);
   list.replaceWith(deck);
 
   const order = rows.map((row,index)=>{
@@ -35,7 +40,15 @@ function mountDeck(list) {
     const number=document.createElement('small');
     number.textContent=String(index+1).padStart(2,'0')+' / '+String(rows.length).padStart(2,'0');
     const heading=document.createElement('strong');heading.textContent=name;
+    const kind=document.createElement('small');
+    const achievement=title==='Milestones';
+    kind.textContent=achievement?'Achievement  /  VP':'Credential';
+    number.append('  ·  ',kind.textContent);
+    const meta=row.querySelector('small')?.cloneNode(true);
     front.append(number,mark,heading);
+    if(meta)front.append(meta);
+    if(achievement && index===0){heading.textContent='Trailhead Badges';const figure=document.createElement('em');figure.textContent='110+';heading.prepend(figure)}
+
     const backTitle=heading.cloneNode(true);
     back.append(backTitle,...row.querySelectorAll('small,a'));
     face.append(front,back);node.append(face);stage.append(node);
@@ -47,10 +60,14 @@ function mountDeck(list) {
   function pose(i){
     const slot=i===0?0:Math.ceil(i/2)*(i%2?-1:1);
     const t=slot/Math.ceil((n-1)/2);
-    const spread=Math.min(width*.24,110);
-    return {x:t*spread*progress+i*1.5*(1-progress),
+    const cardWidth=order[0].node.offsetWidth;
+    const angle=Math.min(18,Math.max(8,(width-cardWidth)/12));
+    const safe=Math.max(0,(width-cardWidth)/2-order[0].node.offsetHeight*Math.sin(angle*Math.PI/180)-6);
+    const spread=Math.min(safe,128);
+    const phase=Math.max(0,Math.min(1,(progress-i*.035)/(1-i*.035)));
+    return {x:t*spread*phase+i*1.5*(1-progress),
       y:(16*Math.abs(t)-6*(1-Math.abs(t)))*progress+i*2*(1-progress),
-      rotation:t*(width<400?16:24)*progress+(i%2?1:-1)*i*(1-progress),
+      rotation:t*angle*phase+(i%2?1:-1)*i*(1-progress),
       scale:1-i*.015, z:-i*3};
   }
   function flip(card, value=!card.flipped){
@@ -71,17 +88,19 @@ function mountDeck(list) {
       if(animate&&!reduced.matches)gsap.to(card.node,{...target,duration:.52,ease:spring,overwrite:true});
       else gsap.set(card.node,target);
     });
+    Array.from(indicators.children).forEach((dot,i)=>dot.classList.toggle('current',i===order[0].index));
     controls.querySelector('output').textContent=String(order[0].index+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
     deck.dataset.ready=String(progress>=.985);
   }
   function shuffle(card,side,bring=false){
-    if(busy)return;
+    if(busy||progress<.985)return;
+    flip(order[0],false);
     busy=true;
     const node=card.node;
     node.style.zIndex=String(n+2);
     const timeline=gsap.timeline({onComplete:()=>{busy=false;render(true)}});
-    const reach=Math.min(width*.31,145);
-    timeline.to(node,{x:side*reach,y:-22,rotation:side*22,scale:1.045,duration:reduced.matches?0:.24,ease:'power2.out'});
+    const reach=Math.max(10,Math.min(128,(width-node.offsetWidth)/2-8));
+    timeline.to(node,{x:side*reach,y:-22,rotation:side*8,scale:1.045,duration:reduced.matches?0:.24,ease:'power2.out'});
     timeline.call(()=>{
       order.splice(order.indexOf(card),1);
       if(bring)order.unshift(card);else order.push(card);
@@ -90,12 +109,16 @@ function mountDeck(list) {
     });
     timeline.to(node,{x:()=>pose(order.indexOf(card)).x,y:()=>pose(order.indexOf(card)).y,
       z:()=>pose(order.indexOf(card)).z,rotation:()=>pose(order.indexOf(card)).rotation,
-      scale:()=>pose(order.indexOf(card)).scale,duration:reduced.matches?0:.49,ease:spring});
+      scale:()=>pose(order.indexOf(card)).scale,duration:reduced.matches?0:.40,ease:spring});
   }
   const [prev,next,turn]=controls.querySelectorAll('button');
   prev.onclick=()=>shuffle(order[n-1],-1,true);
   next.onclick=()=>shuffle(order[0],1);
-  turn.onclick=()=>{if(!busy)flip(order[0])};
+  turn.onclick=()=>{if(!busy && progress>=.985)flip(order[0])};
+  deck.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();(e.key==='ArrowLeft'?prev:next).click();
+  };
   order.forEach(card=>{
     flip(card,false);
     const node=card.node;
@@ -105,32 +128,41 @@ function mountDeck(list) {
       node.setPointerCapture(e.pointerId);
     };
     node.onpointermove=e=>{
+      if(!drag && !busy && card===order[0] && e.pointerType==='mouse' && !reduced.matches && progress>=.985){
+        const r=node.getBoundingClientRect();
+        node.style.setProperty('--tilt',((e.clientX-r.left)/r.width*5-2.5)+'deg');
+      }
       if(!drag||drag.card!==card||e.pointerId!==drag.id)return;
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
       if(!drag.moved && Math.hypot(dx,dy)<6)return;
       if(!drag.moved && e.pointerType==='touch' && Math.abs(dy)>Math.abs(dx)){drag=null;return}
       drag.moved=true;node.style.zIndex=String(n+3);
       const now=performance.now(),velocity=(e.clientX-drag.last)/Math.max(8,now-drag.time);
-      drag.last=e.clientX;drag.time=now;
-      gsap.set(node,{x:drag.pose.x+dx,y:drag.pose.y+dy-8,rotation:gsap.utils.clamp(-28,28,drag.pose.rotation+dx*.075+velocity*3),scale:1.045,z:20});
+      drag.velocity=velocity;drag.last=e.clientX;drag.time=now;
+      gsap.set(node,{x:gsap.utils.clamp(-(width-node.offsetWidth)*.32,(width-node.offsetWidth)*.32,drag.pose.x+dx),y:drag.pose.y+gsap.utils.clamp(-10,10,dy*.2)-6,rotation:gsap.utils.clamp(-9,9,drag.pose.rotation+dx*.055+velocity),scale:1.045,z:20});
       order.forEach((other,i)=>{if(other!==card)gsap.set(other.node,{x:pose(i).x-dx*.065,rotation:pose(i).rotation-dx*.012})});
     };
     function release(e,cancel){
       if(!drag||drag.card!==card||drag.id!==e.pointerId)return;
-      const dx=e.clientX-drag.x,moved=drag.moved;drag=null;
-      if(!cancel&&moved&&Math.abs(dx)>Math.min(64,width*.15))shuffle(card,Math.sign(dx));
-      else {if(!cancel&&!moved){if(card!==order[0]){order.splice(order.indexOf(card),1);order.unshift(card)}flip(card)}render(true)}
+      const dx=e.clientX-drag.x,moved=drag.moved,fast=performance.now()-drag.time<100 && Math.abs(drag.velocity||0)>.55;drag=null;
+      if(!cancel&&moved&&(Math.abs(dx)>Math.min(64,width*.15)||(fast&&Math.abs(dx)>18)))shuffle(card,Math.sign(dx));
+      else {if(!cancel&&!moved){if(card!==order[0]){shuffle(card,order.indexOf(card)%2?-1:1,true);return}flip(card)}render(true)}
     }
+    node.onpointerleave=()=>node.style.removeProperty('--tilt');
     node.onpointerup=e=>release(e,false);
     node.onpointercancel=e=>release(e,true);
   });
   const mm=gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)',()=>{
     const state={fan:0};
-    gsap.timeline({scrollTrigger:{trigger:stage,refreshPriority:-1,start:'top 96%',once:true}})
-      .from(stage.children,{opacity:0,top:'22%',duration:.7,stagger:.09,ease:'power2.out',clearProps:'opacity'},0);
-    gsap.to(state,{fan:1,ease:'none',scrollTrigger:{trigger:stage,refreshPriority:-1,start:'top 88%',end:'top 54%',scrub:.65},
-      onUpdate:()=>{progress=state.fan;if(!drag&&!busy)render()}});
+    const section=deck.parentElement;
+    const dealing=innerWidth<=760 && title==='Certifications';
+    gsap.timeline({scrollTrigger:{trigger:section,refreshPriority:-1,start:'top 92%',once:true}})
+      .from(section.querySelector('label'),{opacity:0,y:5,duration:.24})
+      .from(section.querySelector('h2'),{clipPath:'inset(95% 0 0)',duration:.35},.1)
+      .from(stage,{opacity:0,y:dealing?4:16,x:dealing?-15:0,rotation:dealing?-3:0,duration:.45},.23)
+      .to(state,{fan:1,duration:.66,ease:'power2.out',onUpdate:()=>{progress=state.fan;render()}},.48)
+      .from([controls,indicators],{opacity:0,y:4,duration:.22},.96);
   });
   function sync(){width=stage.clientWidth;if(reduced.matches)progress=1;render()}
   new ResizeObserver(sync).observe(stage);reduced.addEventListener('change',()=>requestAnimationFrame(sync));sync();

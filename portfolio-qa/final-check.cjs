@@ -18,10 +18,18 @@ const assert=require('node:assert/strict');
         assert.equal(await p.locator('.arc-panels > div:not([hidden])').count(),3);
         await p.getByRole('button',{name:'All',exact:true}).click();
         assert.equal(await p.locator('.arc-panels > div:not([hidden])').count(),4);
+        if(width<=760){
+          await p.locator('.menu').click();
+          const preview=p.getByRole('link',{name:'Preview resume PDF'});
+          assert.ok(await preview.isVisible());
+          assert.ok((await p.request.get(new URL(await preview.getAttribute('href'),p.url()).href)).ok());
+          await p.keyboard.press('Escape');
+        }else{
         await p.getByRole('button',{name:'Preview PDF'}).click();
         assert.ok(await p.locator('dialog[open]').isVisible());
         await p.keyboard.press('Escape');
         assert.ok(await p.getByRole('button',{name:'Preview PDF'}).evaluate(e=>e===document.activeElement));
+        }
         await p.locator('textarea').fill('Portfolio');
         assert.equal(await p.locator('.message-count').innerText(),'9 characters');
         await p.getByRole('button',{name:'Copy email'}).click();

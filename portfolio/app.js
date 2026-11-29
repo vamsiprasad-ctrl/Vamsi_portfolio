@@ -162,6 +162,13 @@ if (form) {
     const invalid = fields.filter(field => !validate(field));
     if (invalid.length) { invalid[0].focus(); return; }
     if (!form.dataset.endpoint.startsWith('https://formspree.io/f/')) {
+      if(document.documentElement.classList.contains('mobile-story')){
+        const [name,email,subject,message]=fields.map(field=>field.value.trim());
+        const address=document.querySelector('.contact-options a[href^="mailto:"]').href;
+        status.textContent='Opening your email draft.';
+        location.href=address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent([message,name,email].join('\n\n'));
+        return;
+      }
       status.textContent='Direct delivery is not configured. Please use the email link.';
       return;
     }

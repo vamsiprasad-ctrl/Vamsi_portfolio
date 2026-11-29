@@ -70,8 +70,8 @@
      onUpdate:()=>{map.inert=panel.inert=timeline.progress()<.98}});
    timeline.fromTo(section.querySelector('#skills-title'),{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.17})
     .from(nodes[0],{scale:.85,opacity:0,duration:.18},.12);
-   nodes.slice(1).forEach((n,idx)=>timeline.from(n,{x:()=>map.clientWidth*(50-points[idx+1][0])*.008,y:()=>map.clientHeight*(50-points[idx+1][1])*.008,opacity:0,duration:.36,ease:'power2.out'},.27+idx*.025));
-   timeline.fromTo(edges.slice(1),{strokeDashoffset:1},{strokeDashoffset:0,duration:.28,stagger:.025},.48)
+   nodes.slice(1).forEach((n,idx)=>timeline.from(n,{x:()=>map.clientWidth*(50-points[idx+1][0])*.008,y:()=>map.clientHeight*(50-points[idx+1][1])*.008,opacity:0,duration:.36,ease:'power2.out'},(innerWidth<=760?.4:.27)+idx*.025));
+   timeline.fromTo(edges.slice(1),{strokeDashoffset:1},{strokeDashoffset:0,duration:.28,stagger:.025},innerWidth<=760?.29:.48)
     .from([...map.querySelectorAll('.skill-node > *'),choices,detail],{opacity:0,duration:.17,stagger:.012},.69);
    return ()=>{map.inert=panel.inert=false;pulseTween?.kill();pulse.setAttribute('visibility','hidden')};
  });
