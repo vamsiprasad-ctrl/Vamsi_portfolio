@@ -39,32 +39,9 @@ function opening(){
       .to(swing,{p:1,duration:.95,ease:'none',onUpdate:()=>gsap.set(mark,{rotation:24*Math.exp(-4*swing.p)*Math.cos(10*swing.p)})},1.2)
       .to(mark,{x:dest.x+dest.width/2-innerWidth/2,y:dest.y+dest.height/2-innerHeight/2,scale:dest.width/90,duration:.57,ease:'power2.inOut'},1.98)
       .to(dialog,{opacity:0,duration:.2},2.48);
-    if(innerWidth<=760)tl.timeScale(1.2);
+    tl.timeScale(1.5);
     reduce.addEventListener('change',finish,{once:true});
   });
-}
-function pointRenderer(canvas,w,h,points,pixels){
-  const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});
-  if(!gl)return null;
-  const program=gl.createProgram();
-  function shader(type,source){
-    const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);
-    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error('Portrait shader compilation failed');
-    gl.attachShader(program,sh);gl.deleteShader(sh);
-  }
-  shader(gl.VERTEX_SHADER,'attribute vec2 pos,delta;attribute vec3 color;varying vec3 ink;uniform vec2 size,focus;uniform float spread,local;void main(){float weight=mix(1.,max(0.,1.-distance(pos,focus)/22.)*.38,local);vec2 p=(pos+delta*spread*weight)/size;gl_Position=vec4(p*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);gl_PointSize=2.;ink=color;}');
-  shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 ink;void main(){gl_FragColor=vec4(ink,1.);}');
-  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
-  gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  const vertices=new Float32Array(points.length*7);
-  points.forEach(([x,y,dx,dy],i)=>{const k=4*(y*w+x);vertices.set([x,y,dx,dy,pixels[k]/255,pixels[k+1]/255,pixels[k+2]/255],7*i)});
-  gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
-  for(const [name,count,offset] of [['pos',2,0],['delta',2,8],['color',3,16]]){
-    const id=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(id);gl.vertexAttribPointer(id,count,gl.FLOAT,false,28,offset);
-  }
-  const uniform=n=>gl.getUniformLocation(program,n),spread=uniform('spread'),local=uniform('local'),focus=uniform('focus');
-  gl.uniform2f(uniform('size'),w,h);gl.viewport(0,0,w,h);
-  return(t,near,pointer)=>{gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(spread,t);gl.uniform1f(local,near?1:0);gl.uniform2f(focus,pointer?.x||0,pointer?.y||0);gl.drawArrays(gl.POINTS,0,points.length)};
 }
 function blueprint(){
  const root=$('#about'),focus=$('#about-focus',root);if(!focus||reduce.matches)return;
@@ -76,29 +53,11 @@ function blueprint(){
 }
 
 async function portrait(){
-  const photo=$('.hero-photo');if(!photo||reduce.matches||location.hash||scrollY>innerHeight)return;
+  const photo=$('.hero-photo');if(!photo||reduce.matches||innerWidth<=760||location.hash||scrollY>innerHeight)return;
   try{await photo.decode()}catch{return}
-  const home=$('#home'),canvas=el('canvas','particle-face'),sample=el('canvas'),w=innerWidth<761?96:160,h=Math.round(w*photo.naturalHeight/photo.naturalWidth);
-  sample.width=w;sample.height=h;const sc=sample.getContext('2d');if(!sc)return;
-  sc.drawImage(photo,0,0,w,h);const data=sc.getImageData(0,0,w,h).data,points=[];
-  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){let i=(y*w+x)*4;if(data[i+3]>120)points.push([x,y,Math.random()*w-w/2,Math.random()*h-h/2,'rgb('+data[i]+','+data[i+1]+','+data[i+2]+')'])}
-  canvas.width=w;canvas.height=h;let render;try{render=pointRenderer(canvas,w,h,points,data)}catch{return}if(!render)return;canvas.setAttribute('aria-hidden','true');home.append(canvas);
-  let tween,pointer,lost=false;canvas.addEventListener('webglcontextlost',()=>{lost=true;tween?.kill();photo.style.opacity='';canvas.remove()});
-  function play(local){
-    if(lost||reduce.matches||document.hidden||!photo.isConnected)return;
-    tween?.kill();const r=photo.getBoundingClientRect(),hr=home.getBoundingClientRect();
-    Object.assign(canvas.style,{left:r.left-hr.left+'px',top:r.top-hr.top+'px',width:r.width+'px',height:r.height+'px',opacity:1});
-    const state={p:0};photo.style.opacity='0';
-    const finish=()=>{canvas.style.opacity=0;photo.style.opacity=''};
-    tween=gsap.to(state,{p:1,duration:local?.55:1.05,ease:'power2.out',onUpdate:()=>{
-      if(document.hidden||reduce.matches||scrollY>home.offsetHeight){tween.kill();finish();return}
-      const t=1-state.p;render(t,local,pointer);
-      if(state.p>.8){photo.style.opacity=(state.p-.8)*5;canvas.style.opacity=t*5}
-    },onComplete:finish});
-  }
-  play(false);
-  home.addEventListener('pointerdown',e=>{const r=photo.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;pointer={x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*h/r.height};play(true)});
+  gsap.fromTo(photo,{clipPath:'inset(100% 0 0)',y:12},{clipPath:'inset(0%)',y:0,duration:.6,ease:'power2.out',clearProps:'clipPath,transform'});
 }
+
 function orbit(){
  const map=$('.skill-map');if(!map)return;
  const nodes=[...map.querySelectorAll('.skill-node')],paths=[...map.querySelectorAll('path')];

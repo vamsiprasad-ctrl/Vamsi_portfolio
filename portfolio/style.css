@@ -801,3 +801,15 @@ html.night #credentials :is(.hand-front small,.deck-hint){color:#c9d5e7}
 #credentials.credential-register .credential-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
 html.night #credentials.credential-register .credential-row strong{color:#eef3fc}html.night #credentials.credential-register .credential-row small{color:#c4cfdf}
 @media(max-width:760px){#credentials.credential-register>section{grid-template-columns:1fr;padding:0}.credential-register h2{padding-bottom:8px}}
+
+/* Compact, accessible issuer navigation. */
+.credential-filters{display:flex;flex-wrap:wrap;gap:8px;grid-column:2}
+.credential-filters button{min-height:44px;padding:8px 14px;border:1px solid #9aaac0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.credential-filters button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+.credential-filters button:focus-visible,.journey-responsibilities summary:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
+.credential-count{grid-column:2;font-size:14px;margin:0}
+#credentials.credential-register .credential-list{grid-column:2;border-radius:0;box-shadow:none}
+#credentials .credential-row[hidden]{display:none}
+.journey-responsibilities summary{min-height:44px;padding:12px 0;cursor:pointer;font-weight:700}
+@media(max-width:760px){.credential-filters,.credential-count,#credentials.credential-register .credential-list{grid-column:1}.journey-grid{gap:20px}.journey-stage{padding-top:45px;gap:12px}.journey-pass img{height:135px}.journey-pass{width:190px}.journey-intro :is(h1,h2){font-size:clamp(34px,8vw,48px)}.journey-info p{margin-block:12px}.journey-original>summary{min-height:44px}}
+html.night .credential-filters button[aria-pressed=true]{background:#60a5fa;color:#0b1524}

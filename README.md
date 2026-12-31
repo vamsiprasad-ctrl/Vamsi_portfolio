@@ -34,3 +34,10 @@ Edit content.json for integration links, screenshots, metrics and credential evi
 
 Before publishing, check real screenshots, project outcomes, CGPA, GitHub, demo, verification and contact destinations. Test form validation, delivery and failure, keyboard navigation, mobile overflow, PDF preview, canonical origin and Lighthouse on the deployed site.
 The build now reads the section_markup, about_markup and skills fields in content.json as its editable content source.
+
+## Current deployment and editable links
+Connect this repository to Netlify using the `cinematic-portfolio` branch. The root `netlify.toml` publishes the prebuilt `portfolio` directory without a cloud build. Regenerate and commit that directory after source/content changes.
+
+Edit the existing placeholders in `content.json`: `form` (verified Formspree endpoint), `verification` (credential URLs in the existing order), and project repository/demo fields. Unset links stay hidden; the contact form continues to open an email draft. Rebuild with `python build-portfolio.py` after editing.
+
+Once the public domain is assigned, rebuild locally with `SITE_URL` set to that full origin and push again to update canonical URLs and the sitemap. No account tokens belong in the repository.

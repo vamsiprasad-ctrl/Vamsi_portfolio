@@ -12,7 +12,11 @@ function select(i){
  q('.journey-pass>b').textContent=name;q('.journey-pass small').textContent=role;
  const card=job.querySelector('.card');
  q('.journey-info').replaceChildren(...[...card.children].map(n=>n.cloneNode(true)));
- q('.journey-info ul').before(Object.assign(document.createElement('h4'),{textContent:'Key responsibilities'}));
+ const responsibilities=q('.journey-info ul');
+ if(matchMedia('(max-width:760px)').matches){
+  const details=document.createElement('details'),summary=document.createElement('summary');
+  details.className='journey-responsibilities';summary.textContent='Key responsibilities';responsibilities.before(details);details.append(summary,responsibilities);
+ }else responsibilities.before(Object.assign(document.createElement('h4'),{textContent:'Key responsibilities'}));
  [...q('.journey-stops').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===active)));
 }
 jobs.forEach((job,i)=>{const b=document.createElement('button');const date=document.createElement('strong');date.textContent=job.querySelector('.job-meta').textContent;b.append(date,document.createTextNode(job.querySelector('h3').textContent));b.onclick=()=>select(i);q('.journey-stops').append(b)});
