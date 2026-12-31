@@ -65,9 +65,7 @@
  gsap.registerPlugin(ScrollTrigger);
  const mm=gsap.matchMedia();
  mm.add('(prefers-reduced-motion: no-preference)',()=>{
-   const scrub=innerWidth>850 && location.pathname==='/';
-   const timeline=gsap.timeline({scrollTrigger:scrub?{trigger:section,start:'top 96%',end:self=>Math.min(ScrollTrigger.maxScroll(window),Math.max(0,self.start)+Math.min(innerHeight*.59,section.offsetHeight*.55)),scrub:.45,invalidateOnRefresh:true}:{trigger:section,start:'top 96%',once:true},
-     onUpdate:()=>{map.inert=panel.inert=timeline.progress()<.98}});
+   const timeline=gsap.timeline({scrollTrigger:{trigger:section,start:'top 96%',once:true}});
    timeline.fromTo(section.querySelector('#skills-title'),{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.17})
     .from(nodes[0],{scale:.85,opacity:0,duration:.18},.12);
    nodes.slice(1).forEach((n,idx)=>timeline.from(n,{x:()=>map.clientWidth*(50-points[idx+1][0])*.008,y:()=>map.clientHeight*(50-points[idx+1][1])*.008,opacity:0,duration:.36,ease:'power2.out'},(innerWidth<=760?.4:.27)+idx*.025));

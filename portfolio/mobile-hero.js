@@ -1,6 +1,6 @@
 (() => {
   const media=gsap.matchMedia();
-  const ids=['home','about','skills','experience','projects','milestones','certifications','contact'];
+  const ids=['home','about','skills','experience','projects','certifications','contact'];
   const screens=ids.map(id=>document.getElementById(id));
   const header=document.querySelector('header'),nav=header.querySelector('nav');
   const make=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el};
@@ -27,8 +27,8 @@
       nav.querySelectorAll('[data-screen]').forEach(a=>{if(a.dataset.screen===ids[current])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
     },{rootMargin:'-36% 0px -55% 0px'});
     screens.forEach(s=>observe.observe(s));
-    for(const id of ['milestones','certifications']){
-      const a=make('a',id[0].toUpperCase()+id.slice(1));a.href='#'+id;
+    for(const id of ['certifications']){
+      const a=make('a','Certifications');a.href='#'+id;
       nav.querySelector('a[href="/contact/"]').before(a);undo.push(()=>a.remove());
     }
     for(const a of nav.querySelectorAll('a:not([download])')){
@@ -48,17 +48,7 @@
     const edu=document.querySelector('#stats .education');const education=fold([edu],'Education');document.querySelector('#stats').after(education);
     // Restore the education row to its grid when leaving the mobile breakpoint.
     undo.push(()=>document.querySelector('#stats').append(education));
-    const jobs=[...document.querySelectorAll('#timeline .job')],switcher=make('div','','company-switch');
-    switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Select employer');jobs[0].before(switcher);
-    function selectJob(index){
-      jobs.forEach((job,i)=>{job.hidden=i!==index;switcher.children[i].setAttribute('aria-pressed',String(i===index))});
-      switcher.style.setProperty('--company-index',index);
-      ScrollTrigger.refresh();
-    }
-    jobs.forEach((job,i)=>{const b=make('button',job.querySelector('h3').textContent);b.type='button';switcher.append(b);b.onclick=()=>selectJob(i);fold([job.querySelector('ul')],'Responsibilities')});
-    selectJob(0);
-    undo.push(()=>{jobs.forEach(j=>j.hidden=false);switcher.remove()});
-    const form=screens[7].querySelector('form');
+    const form=screens[6].querySelector('form');
     if(!form.dataset.endpoint.startsWith('https://formspree.io/f/')){
       const note=form.querySelector('small'),submit=form.querySelector('button'),old=note.textContent,oldButton=submit.textContent;
       note.textContent='Review and send your message in your email app.';submit.textContent='Open email draft';
@@ -79,7 +69,6 @@
       .from('.hero-explore',{opacity:0},1.36);
     function enter(trigger){return gsap.timeline({scrollTrigger:{trigger,start:'top 88%',once:true,refreshPriority:-1}})}
     enter(screens[1]).from('#about > div:first-child > p:first-of-type,#about .story-fold summary',{y:6,opacity:.35,stagger:.07,duration:.28});
-    enter(screens[3]).from('.company-switch',{clipPath:'inset(0 100% 0 0)',duration:.43}).from('#timeline .job:first-of-type .card',{opacity:.4,x:8,duration:.3},.16);
-    enter(screens[7]).from('#contact h2',{clipPath:'inset(0 0 90%)',duration:.38}).from('#contact input,#contact textarea',{opacity:.45,y:5,stagger:.05,duration:.28},.15);
+    enter(screens[6]).from('#contact h2',{clipPath:'inset(0 0 90%)',duration:.38}).from('#contact input,#contact textarea',{opacity:.45,y:5,stagger:.05,duration:.28},.15);
   });
 })();

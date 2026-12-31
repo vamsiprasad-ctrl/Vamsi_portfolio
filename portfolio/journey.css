@@ -1,0 +1,24 @@
+section.journey{max-width:none;margin:0;padding:clamp(28px,5vw,80px);background:radial-gradient(ellipse at 49% 73%,#0d3964 0,transparent 48%),#061321;color:#eef5ff}
+.journey-grid{max-width:1440px;margin:auto;display:grid;grid-template-columns:.9fr 1fr 1.16fr;align-items:center;gap:clamp(20px,3vw,48px)}.journey small,.journey em,.journey-info b{color:#78baff}.journey-intro :is(h1,h2){font-size:clamp(40px,4.7vw,76px);line-height:1.02;letter-spacing:-.055em;margin:.45em 0}.journey em{display:block;font-style:normal}.journey p,.journey li{color:#d0deed;line-height:1.6}.journey-stops{display:grid;margin-top:24px;border-left:1px solid #5483ab}.journey button{cursor:pointer;color:#e1edfa;background:transparent;border:1px solid transparent;min-height:44px}.journey-stops button{text-align:left;padding:12px 16px}.journey-stops strong,.journey-pass strong,.journey-pass small{display:block}.journey button[aria-pressed=true]{background:#102e48;border-color:#38678e;border-radius:0 8px 8px 0}.journey button:focus-visible{outline:3px solid #83caff}.journey-stage{display:grid;justify-items:center;align-content:center;gap:20px;padding-top:64px}.journey-pass{position:relative;transform-origin:50% -60px;rotate:-2deg;width:min(220px,88%);border:2px solid #8bb7dd;border-radius:17px;padding:17px 13px 12px;background:linear-gradient(150deg,#183147 49%,#15539a 50%,#0d2342 85%);text-align:center;box-shadow:4px 9px 22px #0005}.journey-pass i{position:absolute;bottom:100%;left:calc(50% - 8px);height:65px;width:16px;background:repeating-linear-gradient(35deg,#20598c 0 3px,#3677af 3px 5px)}.journey-pass i:after{content:'';position:absolute;bottom:-6px;left:-3px;width:21px;height:17px;border:3px solid #bacddb;border-radius:7px;background:#16324c}.journey-pass img{display:block;width:100%;height:190px;object-fit:contain;object-position:bottom}.journey-pass>div{border-top:1px solid #6895b7;padding-top:9px}.journey-arrows{display:flex;gap:12px}.journey-arrows button{width:44px;border:1px solid #7891aa;border-radius:50%}.journey-info{padding:clamp(18px,2.4vw,38px);border:1px solid #315c84;border-radius:16px;background:#091e32}.journey-info .job-heading{display:flex;align-items:center;gap:12px}.journey-info img{width:45px;height:45px;object-fit:contain;border-radius:8px}.journey-info h3{color:#fff;font-size:1.5rem;margin:0}.journey-info .tags{display:flex;flex-wrap:wrap;gap:5px}.journey-info .tags small{background:#19334a;color:#e4edff;padding:4px 8px;border-radius:5px}.journey-info h4{color:#a4cffa;margin:18px 0 5px}.journey-info ul{padding-left:19px}.journey-original>summary{cursor:pointer;padding:14px 5vw;font-weight:600}.journey-intro>small{letter-spacing:.1em;font-weight:700}
+@media(max-width:900px){.journey-grid{grid-template-columns:1fr 1fr}.journey-info{grid-column:1/-1}}
+@media(max-width:550px){.journey-grid{grid-template-columns:minmax(0,1fr)}.journey-stage{padding-top:64px}.journey-stops{grid-template-columns:1fr 1fr}.journey-info{grid-column:auto}.journey-pass img{height:160px}}
+html:not(.night) section.journey{background:transparent;color:var(--ink)}
+html:not(.night) .journey :is(.journey-intro>small,em,.journey-info b){color:var(--accent)}
+html:not(.night) .journey :is(p,li){color:#414b5e}
+html:not(.night) .journey-info{background:#fff;border-color:#d4dae4}
+html:not(.night) .journey-info :is(h3,h4){color:var(--ink)}
+html:not(.night) .journey-info .tags small{background:#f2f4f8;color:var(--ink)}
+html:not(.night) .journey button{color:var(--ink)}
+html:not(.night) .journey-stops{border-color:#c7ceda}
+html:not(.night) .journey button[aria-pressed=true]{background:#edf2ff;border-color:#c7d6ff;border-left-color:var(--accent)}
+html:not(.night) .journey-arrows button{background:white;border-color:#c9d0dc}
+html:not(.night) .journey-pass{color:white;box-shadow:0 7px 18px #13233b20}
+
+section#experience.journey-shell{display:block;width:100%;max-width:none;padding:0;margin:0}.journey-shell .journey-original>.split{margin-inline:auto}
+@keyframes experience-badge-swing {
+  from { rotate: -3deg }
+  to { rotate: 3deg }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-pass { animation: experience-badge-swing 3s ease-in-out infinite alternate }
+}

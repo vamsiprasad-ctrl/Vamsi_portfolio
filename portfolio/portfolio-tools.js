@@ -119,3 +119,14 @@ themeControl.onclick=()=>{
   applyTheme(dark);
   localStorage.setItem('portfolio-theme',dark?'dark':'light');
 };
+
+// Credential issuer filters preserve the original document order and links.
+for(const section of document.querySelectorAll('#certifications')){
+ const rows=[...section.querySelectorAll('.credential-row')];if(!rows.length)continue;
+ const issuer=row=>row.querySelector('.credential-meta span')?.textContent.trim()||row.querySelector('small')?.textContent.trim();
+ const issuers=[...new Set(rows.map(issuer).filter(Boolean))];if(issuers.length<2)continue;
+ const controls=document.createElement('div');controls.className='credential-filters';controls.setAttribute('role','group');controls.setAttribute('aria-label','Filter certifications by issuer');
+ const count=document.createElement('p');count.className='credential-count';count.setAttribute('role','status');
+ for(const name of ['All',...issuers]){const button=document.createElement('button');button.type='button';button.textContent=name;button.setAttribute('aria-pressed',String(name==='All'));button.onclick=()=>{rows.forEach(row=>row.hidden=name!=='All'&&issuer(row)!==name);controls.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));count.textContent=rows.filter(r=>!r.hidden).length+' certifications';window.ScrollTrigger?.refresh()};controls.append(button)}
+ section.querySelector('ul').before(controls);controls.after(count);count.textContent=rows.length+' certifications';
+}

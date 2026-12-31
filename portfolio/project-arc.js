@@ -75,6 +75,26 @@ export function mountArc(work, cards) {
   previous.onclick=()=>go(Math.round(state.position)-1);
   next.onclick=()=>go(Math.round(state.position)+1);
   stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(Math.round(state.position)+(e.key==='ArrowRight'?1:-1))}};
+  let origin, previousX, lastTime, velocity, dragging=false;
+  stage.addEventListener('dragstart',e=>e.preventDefault());
+  stage.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'||e.button)return;
+    origin={x:e.clientX,position:state.position};previousX=e.clientX;lastTime=performance.now();velocity=0;
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!origin)return;
+    const dx=e.clientX-origin.x;
+    if(!dragging&&Math.abs(dx)<6)return;
+    dragging=true;stage.setPointerCapture(e.pointerId);
+    const t=performance.now();velocity=(e.clientX-previousX)/Math.max(8,t-lastTime);previousX=e.clientX;lastTime=t;
+    state.position=Math.max(0,Math.min(visible.length-1,origin.position-dx/Math.max(120,width*.38)));
+    if(trigger)window.scrollTo({top:trigger.start+(trigger.end-trigger.start)*state.position/(visible.length-1),behavior:'instant'});
+    draw();
+  });
+  function release(){if(dragging){go(Math.round(state.position-Math.max(-.6,Math.min(.6,velocity*.24))));setTimeout(()=>{dragging=false},0)}origin=null}
+  stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+  stage.addEventListener('pointerleave',()=>{if(!dragging)origin=null});
+  stage.addEventListener('click',e=>{if(dragging){e.preventDefault();e.stopImmediatePropagation()}},true);
   let touch;
   stage.addEventListener('touchstart',e=>{touch=e.touches[0]},{passive:true});
   stage.addEventListener('touchend',e=>{
