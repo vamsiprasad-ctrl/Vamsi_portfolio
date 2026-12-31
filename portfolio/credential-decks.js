@@ -41,13 +41,13 @@ function mountDeck(list) {
     number.textContent=String(index+1).padStart(2,'0')+' / '+String(rows.length).padStart(2,'0');
     const heading=document.createElement('strong');heading.textContent=name;
     const kind=document.createElement('small');
-    const achievement=title==='Milestones';
+    const achievement=row.dataset.kind==='milestone';
     kind.textContent=achievement?'Achievement  /  VP':'Credential';
     number.append('  ·  ',kind.textContent);
     const meta=row.querySelector('small')?.cloneNode(true);
     front.append(number,mark,heading);
     if(meta)front.append(meta);
-    if(achievement && index===0){heading.textContent='Trailhead Badges';const figure=document.createElement('em');figure.textContent='110+';heading.prepend(figure)}
+    if(achievement && label.querySelector('.trail-count')){heading.textContent='Trailhead Badges';const figure=document.createElement('em');figure.textContent='110+';heading.prepend(figure)}
 
     const backTitle=heading.cloneNode(true);
     back.append(backTitle,...row.querySelectorAll('small,a'));
@@ -59,17 +59,12 @@ function mountDeck(list) {
   let scattered=false;
   const spring='back.out(1.05)';
   function pose(i){
-    const slot=i===0?0:Math.ceil(i/2)*(i%2?-1:1);
-    const t=slot/Math.ceil((n-1)/2);
-    const cardWidth=order[0].node.offsetWidth;
-    const angle=Math.min(18,Math.max(8,(width-cardWidth)/12));
-    const safe=Math.max(0,(width-cardWidth)/2-order[0].node.offsetHeight*Math.sin(angle*Math.PI/180)-6);
-    const spread=Math.min(safe,128);
-    const phase=Math.max(0,Math.min(1,(progress-i*.035)/(1-i*.035)));
-    return {x:t*spread*phase*(scattered?1:.82)+i*1.5*(1-progress),
-      y:(scattered?28*Math.abs(t):0)+(16*Math.abs(t)-6*(1-Math.abs(t)))*progress+i*2*(1-progress),
-      rotation:t*angle*phase+(i%2?1:-1)*i*(1-progress),
-      scale:1-i*.015, z:-i*3};
+    const fraction=i/(n-1);
+    const card=order[0].node;
+    const clearance=Math.max(0,(width-card.offsetWidth)/2-8);
+    const angle=Math.min(32,Math.asin(Math.min(1,clearance/card.offsetHeight))*180/Math.PI);
+    return {x:0,y:fraction*4,rotation:(.32-fraction*1.32)*angle*progress,scale:1-fraction*.025,z:-i*2};
+
   }
   function flip(card, value=!card.flipped){
     if(value && openCard && openCard!==card)flip(openCard,false);
@@ -130,13 +125,20 @@ function mountDeck(list) {
   order.forEach(card=>{
     flip(card,false);
     const node=card.node;
+    let hoverTimer;
     node.onpointerdown=e=>{
+      clearTimeout(hoverTimer);
       if(progress<.985||busy||drag||e.button!==0||e.target.closest('a'))return;
       drag={card,id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,time:performance.now(),moved:false,pose:pose(order.indexOf(card))};
       node.setPointerCapture(e.pointerId);
     };
     node.onpointermove=e=>{
-      if(title==='Certifications'&&!reduced.matches){
+      if(e.pointerType==='mouse'&&!e.buttons&&!busy&&!drag&&card!==order[0]){
+        clearTimeout(hoverTimer);
+        hoverTimer=setTimeout(()=>{if(node.matches(':hover')&&!busy&&!drag&&card!==order[0])shuffle(card,order.indexOf(card)%2?-1:1,true)},140);
+      }
+
+      if(title==='Certifications and Milestones'&&!reduced.matches){
         const r=node.getBoundingClientRect();
         node.style.setProperty('--shine-x',100*(e.clientX-r.left)/r.width+'%');
         node.style.setProperty('--shine-y',100*(e.clientY-r.top)/r.height+'%');
@@ -161,7 +163,7 @@ function mountDeck(list) {
       if(!cancel&&moved&&(Math.abs(dx)>Math.min(64,width*.15)||(fast&&Math.abs(dx)>18)))shuffle(card,Math.sign(dx));
       else {if(!cancel&&!moved){if(card!==order[0]){shuffle(card,order.indexOf(card)%2?-1:1,true);return}flip(card)}render(true)}
     }
-    node.onpointerleave=()=>node.style.removeProperty('--tilt');
+    node.onpointerleave=()=>{clearTimeout(hoverTimer);node.style.removeProperty('--tilt')};
     node.onpointerup=e=>release(e,false);
     node.onpointercancel=e=>release(e,true);
   });
@@ -169,7 +171,7 @@ function mountDeck(list) {
   mm.add('(prefers-reduced-motion: no-preference)',()=>{
     const state={fan:0};
     const section=deck.parentElement;
-    const dealing=innerWidth<=760 && title==='Certifications';
+    const dealing=innerWidth<=760 && title==='Certifications and Milestones';
     gsap.timeline({scrollTrigger:{trigger:section,refreshPriority:-1,start:'top 92%',once:true}})
       .from(section.querySelector('label'),{opacity:0,y:5,duration:.24})
       .from(section.querySelector('h2'),{clipPath:'inset(95% 0 0)',duration:.35},.1)

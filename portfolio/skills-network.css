@@ -7,8 +7,8 @@ html.night #skills .skill-network {--net-ink:#edf2fa;--net-surface:#223044;--net
 .skill-map circle {fill:var(--net-accent)}
 .skill-map .skill-node {position:absolute;translate:-50% -50%;display:grid;justify-items:center;align-content:center;gap:6px;width:clamp(88px,12vw,140px);min-height:80px;padding:10px 8px;color:var(--net-ink);background:var(--net-surface);border:1px solid var(--net-line);border-radius:18px;cursor:pointer;line-height:1.18;text-align:center;font-size:clamp(13px,1.2vw,17px)}
 .skill-node > :is(img,svg),.skill-detail h4 > :is(img,svg) {width:25px;height:25px;object-fit:contain}
-.skill-map .skill-node:first-of-type {background:#101b2d;color:white;border-radius:50%;width:clamp(99px,11vw,150px);aspect-ratio:1;z-index:1}
-.skill-node[aria-pressed=true] {box-shadow:0 4px 14px #162e5015;outline:2px solid var(--net-accent);outline-offset:3px}
+.skill-map .skill-node:first-of-type {border-radius:50%;width:clamp(99px,11vw,150px);aspect-ratio:1;z-index:1}
+.skill-map .skill-node[aria-pressed=true] {background:#101b2d;color:white;box-shadow:0 4px 14px #162e5015;outline:2px solid var(--net-accent);outline-offset:3px}
 .skill-node:hover {margin-top:-2px}
 .skill-inspector {border-top:2px solid var(--net-accent);padding:20px 0;color:var(--net-ink)}
 .skill-inspector h3,.skill-inspector h4 {margin:0 0 12px;line-height:1.15}

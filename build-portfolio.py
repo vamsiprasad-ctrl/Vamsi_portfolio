@@ -191,6 +191,15 @@ for section, key in zip(first('//*[@id="credentials"]').xpath('./div'), ('milest
     section.set('id',key)
     section.set('aria-labelledby',key+'-title')
     section.xpath('./h2')[0].set('id',key+'-title')
+certifications=first('//*[@id="certifications"]')
+milestones=first('//*[@id="milestones"]')
+certifications.xpath('./label')[0].text='CREDENTIALS'
+certifications.xpath('./h2')[0].text='Certifications'
+milestones.xpath('./label')[0].getparent().remove(milestones.xpath('./label')[0])
+for group in (certifications,milestones):
+    group.xpath('./ul')[0].set('class','credential-list')
+milestones.getparent().remove(milestones)
+certifications.getparent().set('class','creds credential-showcase credential-register')
 headline=first('//*[@id="home"]//*[@class="hero-title"]/small')
 role_word=html.Element('span',attrib={'class':'hero-word'})
 role_word.text=headline.tail
@@ -279,8 +288,6 @@ for path,(title,desc,body,img,kind) in pages.items():
     file=out/(path.strip('/') if missing else path.strip('/')+'/index.html' if path!='/' else 'index.html')
     file.parent.mkdir(parents=True,exist_ok=True)
     motion_scripts='<script defer src="/assets/gsap.min.js"></script><script defer src="/assets/ScrollTrigger.min.js"></script>' if path in ('/','/projects/','/about/','/skills/') else ''
-    if path in ('/','/about/'):
-        motion_scripts += '<script defer src="/credential-decks.js?v='+asset_version('credential-decks.js')+'"></script>'
     if path in ('/','/skills/'):
         head+='<link rel="stylesheet" href="/skills-network.css?v='+asset_version('skills-network.css')+'">'
         motion_scripts+='<script defer src="/skills-network.js?v='+asset_version('skills-network.js')+'"></script>'
